@@ -61,7 +61,10 @@ class Esms
             }
 
             $res = $http->post($url, $payload)->throw();
-            return $res->json() ?? [];
+            // json() can return a scalar (e.g. a bare JSON string); the method
+            // promises an array, so anything that is not an array becomes [].
+            $json = $res->json();
+            return is_array($json) ? $json : [];
         } catch (RequestException|ConnectionException $e) {
             return ['status' => 'error', 'message' => $e->getMessage()];
         }
